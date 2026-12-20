@@ -1,0 +1,660 @@
+{
+  "name": "07 - News Intelligence Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        -32
+      ],
+      "id": "1d869e0e-d711-4b61-a1f6-35e596ac6e2b",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://newsapi.org/v2/everything",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "artificial intelligence"
+            },
+            {
+              "name": "language",
+              "value": "en"
+            },
+            {
+              "name": "sortBy",
+              "value": "publishedAt"
+            },
+            {
+              "name": "pageSize",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        128,
+        -544
+      ],
+      "id": "b122d93a-4aa2-4a06-8bb5-5e7aad836a6f",
+      "name": "Request News",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EI4xB8CaT3Bop7hv",
+          "name": "NewsAPI Credentials"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\n\nconst articles = response.articles;\n\nreturn articles.map(article => ({\n  json: article\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        -544
+      ],
+      "id": "63498924-c3ed-404c-a679-561962b7debc",
+      "name": "Extract Articles"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6beae373-373c-4a26-9b47-92b8fbb4291d",
+              "name": " title",
+              "value": "={{ $json.title.trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "e8e788a2-5d12-4f86-bfec-a331f70416d9",
+              "name": "description",
+              "value": "={{ $json.description ?? \"\" }} ",
+              "type": "string"
+            },
+            {
+              "id": "3a93aa39-2bd9-4c2e-9a8d-745d303c3525",
+              "name": "source",
+              "value": "={{ $json.source?.name ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "5969479e-741a-47f1-9c95-e9e2a507d48b",
+              "name": "author",
+              "value": "={{ $json.author ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "86258e98-3461-4b6c-8975-58335dbecf31",
+              "name": "published_date",
+              "value": "={{ $json.publishedAt }}",
+              "type": "string"
+            },
+            {
+              "id": "f6a58aa7-ce64-43cc-8a35-e2ff9ca55832",
+              "name": "article_url",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            },
+            {
+              "id": "8a4ca3af-e01e-4ab6-85d7-3fed9b445b72",
+              "name": "category",
+              "value": "Artificial Intelligence",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        -544
+      ],
+      "id": "ffd4572d-007f-4fcc-83de-a98f46deb0d4",
+      "name": "Normalize Articles"
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -272
+      ],
+      "id": "8c68949a-2e4f-40a2-aa05-d919f64df7ec",
+      "name": "Fetch BBC Technology"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b8b9c44-dfbd-4213-9c8f-42105e631a95",
+              "name": "title",
+              "value": "={{ ($json.title ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "04827694-4c71-42a2-9ee2-9a29b2f792a9",
+              "name": "description",
+              "value": "={{ $json.contentSnippet ?? $json.content ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7d48f802-05cd-4c0d-ad9b-eb6f04aaf361",
+              "name": "source",
+              "value": "BBC Technology",
+              "type": "string"
+            },
+            {
+              "id": "0c50572e-ac8e-4374-857c-0e6a63b5b62f",
+              "name": "author",
+              "value": "={{ $json.creator ?? $json.author ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "17518e15-e976-4939-860f-99f1d4d85978",
+              "name": "published_date",
+              "value": "={{ $json.isoDate ?? $json.pubDate ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "a1f502c6-62dc-486f-a225-0eb60c325d3e",
+              "name": "article_url",
+              "value": "={{ $json.link ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d02728d5-42b6-4285-a72a-a87fc9930882",
+              "name": "category",
+              "value": "Technology",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        352,
+        -272
+      ],
+      "id": "8b8c679d-fbc9-4fcb-bf4d-45d5001b609d",
+      "name": "Normalize BBC"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1152,
+        16
+      ],
+      "id": "a27083c4-2677-43aa-904b-d090e6519380",
+      "name": "Merge All Articles"
+    },
+    {
+      "parameters": {
+        "url": "https://techcrunch.com/feed/?utm_source=chatgpt.com",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/rss+xml, application/xml, text/xml"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        16
+      ],
+      "id": "76372eac-4264-4bbd-b1b0-c15a8274365f",
+      "name": "Fetch TechCrunch1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        304,
+        16
+      ],
+      "id": "ed8f62b7-d5e5-418b-880a-50b8820d2ab0",
+      "name": "Parse TechCrunch XML"
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\n\nconst articles = response.rss.channel.item;\n\nreturn articles.map(article => ({\n  json: article\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        16
+      ],
+      "id": "3a2e67a3-e7b4-44a1-952f-4e4891bf246f",
+      "name": "Extract TechCrunch Articles"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b8b9c44-dfbd-4213-9c8f-42105e631a95",
+              "name": "title",
+              "value": "={{ ($json.title ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "04827694-4c71-42a2-9ee2-9a29b2f792a9",
+              "name": "description",
+              "value": "={{ $json.description ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d19da1db-b0ba-4c3e-b1e9-5122fec7230f",
+              "name": "source",
+              "value": "TechCrunch",
+              "type": "string"
+            },
+            {
+              "id": "0c50572e-ac8e-4374-857c-0e6a63b5b62f",
+              "name": "author",
+              "value": "={{ $json[\"dc:creator\"] ?? \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "17518e15-e976-4939-860f-99f1d4d85978",
+              "name": "published_date",
+              "value": "={{ new Date($json.pubDate).toISOString() }}",
+              "type": "string"
+            },
+            {
+              "id": "a1f502c6-62dc-486f-a225-0eb60c325d3e",
+              "name": "article_url",
+              "value": "={{ $json.link ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d02728d5-42b6-4285-a72a-a87fc9930882",
+              "name": "category",
+              "value": "Technology",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        736,
+        16
+      ],
+      "id": "da1afc2d-c7b5-496f-a27c-d9dfeca897d7",
+      "name": "Normalize TechCrunch"
+    },
+    {
+      "parameters": {
+        "url": "https://www.technologyreview.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        256
+      ],
+      "id": "947b8d0c-1dfd-49d3-a328-fbe25253896c",
+      "name": "Fetch MIT Technology Review"
+    },
+    {
+      "parameters": {
+        "url": "https://arstechnica.com/feed/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        496
+      ],
+      "id": "792225ee-5979-46bd-9423-e24790fd14c1",
+      "name": "Fetch Ars Technica"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b8b9c44-dfbd-4213-9c8f-42105e631a95",
+              "name": "title",
+              "value": "={{ ($json.title ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "04827694-4c71-42a2-9ee2-9a29b2f792a9",
+              "name": "description",
+              "value": "={{ $json.contentSnippet ?? $json.description ?? $json.content ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7d48f802-05cd-4c0d-ad9b-eb6f04aaf361",
+              "name": "source",
+              "value": "MIT Technology Review",
+              "type": "string"
+            },
+            {
+              "id": "0c50572e-ac8e-4374-857c-0e6a63b5b62f",
+              "name": "author",
+              "value": "={{ $json.creator || $json[\"dc:creator\"] || $json.author || \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "17518e15-e976-4939-860f-99f1d4d85978",
+              "name": "published_date",
+              "value": "={{ $json.isoDate || (Number.isFinite(Date.parse($json.pubDate)) ? new Date($json.pubDate).toISOString() : \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a1f502c6-62dc-486f-a225-0eb60c325d3e",
+              "name": "article_url",
+              "value": "={{ $json.link ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d02728d5-42b6-4285-a72a-a87fc9930882",
+              "name": "category",
+              "value": "Technology",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        256,
+        256
+      ],
+      "id": "5f583052-5b6d-4d40-92e6-cfe021d4516b",
+      "name": "Normalize MIT"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4b8b9c44-dfbd-4213-9c8f-42105e631a95",
+              "name": "title",
+              "value": "={{ ($json.title ?? \"\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "04827694-4c71-42a2-9ee2-9a29b2f792a9",
+              "name": "description",
+              "value": "={{ $json.contentSnippet ?? $json.description ?? $json.content ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "7d48f802-05cd-4c0d-ad9b-eb6f04aaf361",
+              "name": "source",
+              "value": "Ars Technica",
+              "type": "string"
+            },
+            {
+              "id": "0c50572e-ac8e-4374-857c-0e6a63b5b62f",
+              "name": "author",
+              "value": "={{ ($json.creator || $json[\"dc:creator\"] || $json.author || \"\").trim() || \"Unknown\" }}",
+              "type": "string"
+            },
+            {
+              "id": "17518e15-e976-4939-860f-99f1d4d85978",
+              "name": "published_date",
+              "value": "={{ $json.isoDate || (Number.isFinite(Date.parse($json.pubDate)) ? new Date($json.pubDate).toISOString() : \"\") }}",
+              "type": "string"
+            },
+            {
+              "id": "a1f502c6-62dc-486f-a225-0eb60c325d3e",
+              "name": "article_url",
+              "value": "={{ $json.link ?? \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "d02728d5-42b6-4285-a72a-a87fc9930882",
+              "name": "category",
+              "value": "Technology",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        272,
+        496
+      ],
+      "id": "de9d79c2-786b-476f-9276-7771576196ee",
+      "name": "- Normalize Ars Technica"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Request News": {
+      "main": [
+        [
+          {
+            "node": "Extract Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Articles": {
+      "main": [
+        [
+          {
+            "node": "Normalize Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Request News",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch BBC Technology",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch TechCrunch1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch MIT Technology Review",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Ars Technica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch BBC Technology": {
+      "main": [
+        [
+          {
+            "node": "Normalize BBC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Articles": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize BBC": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch TechCrunch1": {
+      "main": [
+        [
+          {
+            "node": "Parse TechCrunch XML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse TechCrunch XML": {
+      "main": [
+        [
+          {
+            "node": "Extract TechCrunch Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract TechCrunch Articles": {
+      "main": [
+        [
+          {
+            "node": "Normalize TechCrunch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize TechCrunch": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Fetch MIT Technology Review": {
+      "main": [
+        [
+          {
+            "node": "Normalize MIT",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Ars Technica": {
+      "main": [
+        [
+          {
+            "node": "- Normalize Ars Technica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize MIT": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "- Normalize Ars Technica": {
+      "main": [
+        [
+          {
+            "node": "Merge All Articles",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "da031612-04a3-4209-8229-d380f1f29f7e",
+  "meta": {
+    "instanceId": "1fbec64a8e102e83cce35dd7b100eec182594904f60be2f588d66cce9d605066"
+  },
+  "nodeGroups": [],
+  "id": "g8C4FGpqqjIE7wQw",
+  "tags": []
+}

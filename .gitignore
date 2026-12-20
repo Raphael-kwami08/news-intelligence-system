@@ -1,0 +1,36 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+
+# n8n local data
+.n8n/
+n8n_data/
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+logs/
+
+# macOS
+.DS_Store
+
+# Database files and backups
+*.sqlite
+*.sqlite3
+*.db
+backups/
+
+# Testing
+coverage/
+
+# Python
+__pycache__/
+.venv/
+
